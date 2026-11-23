@@ -1,0 +1,10 @@
+[project]
+name = "ask-my-docs"
+version = "0.1.0"
+description = "Ask-My-Docs: answers questions over Kettlecrest's documents, with citations"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic",
+    "python-dotenv",
+]
