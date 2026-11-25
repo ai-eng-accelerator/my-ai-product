@@ -14,6 +14,6 @@ Interviewers ask "why this and not that?" This file is your answer. Fill a row w
 | "I don't know" | 8 | One sentence in the prompt, and no citations when the answer says it can't find it | All 3 not-in-docs questions pass, with no citations | A cut-off on the retrieval similarity score |
 | Evaluation | 9 | 20 visible + 3 own questions; a judge (Haiku) for correctness, plus an exact (file, page) citation check | Same checks as the team's harness; citations are checked without a model | Ragas or DeepEval: more metrics, harder to explain |
 | Retrieval improvement | 10 | Chunks of 1,000 characters (100 overlap) instead of 500; vector search kept | 3 baseline failures said the text was cut off (a sentence and two tables split across chunks). Score 20/23 → 23/23 (fixed v11, v19, m03; broke none); hit rate 16/17 → 17/17 | Hybrid search (BM25 + RRF): 23/23 at 1,000 characters, no gain for more code; at 500 its hit rate fell to 15/17. Reranking not tried |
-| Sharing | 11 | | | |
+| Sharing | 11 | A local Gradio app, shown through a 2-minute demo recording and the README | Free, nothing online, no secrets to protect; the recording works even when my laptop is off | A Gradio share link (share=True): temporary, and blocked on some work laptops. Paid hosting: the permanent public link comes in Stage 3 (Cloud Run) |
 
 **Baseline score (step 9):** 20 / 23  ·  **After the improvement (step 10):** 23 / 23
