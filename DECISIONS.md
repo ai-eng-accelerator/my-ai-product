@@ -7,8 +7,8 @@ Interviewers ask "why this and not that?" This file is your answer. Fill a row w
 |---|---|---|---|---|
 | Duplicate files | 3 | Drop any page whose exact text was already seen (keeps faq.pdf, drops its copy: 28 → 25 pages) | The same text twice wastes retrieval slots and crowds out other chunks | Hashing whole files: catches only whole-file copies |
 | Document versions | 3 | Index current versions only, using the manifest's status column (25 → 23 pages) | The text can't say which policy applies today, and exact dedupe misses near-duplicates | Keep both and label versions in the prompt: only needed to answer "what was the old policy?" |
-| Chunking | 4 | | | |
-| Embeddings and vector store | 4 | | | |
+| Chunking | 4 | RecursiveCharacterTextSplitter, 500 characters, 50 overlap (as in the RAG course): 51 chunks | Pages are only 650 to 1,100 characters, so 500 splits each into 2 or 3 sections. The size counts characters, not tokens | 1,000 characters: about one chunk per page, so less precise matches |
+| Embeddings and vector store | 4 | all-MiniLM-L6-v2 and Chroma in memory, rebuilt at every start | Free and local, as in the course; 23 pages index in seconds | A paid embedding API; saving the index to disk |
 | Model | 6 | | | |
 | Follow-up questions | 7 | | | |
 | "I don't know" | 8 | | | |

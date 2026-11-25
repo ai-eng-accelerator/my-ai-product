@@ -1,11 +1,19 @@
-"""Load the company PDFs with their metadata, then clean them."""
+"""Load the company PDFs with their metadata, clean them, then chunk and index them."""
 import csv
 
+from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 DOCS_FOLDER = "data/docs"
 MANIFEST = "data/manifest.csv"
+
+# Same as the RAG course. chunk_size counts CHARACTERS, not tokens: the splitter measures with len().
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 50
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # the RAG course's free local model
 
 
 # ---- Step 2: load the PDFs with their metadata ----
@@ -65,6 +73,30 @@ def current_only(pages):
     return current
 
 
+# ---- Step 4: chunk and index ----
+
+def chunk(pages):
+    """Split pages into overlapping chunks; each chunk keeps its page's metadata."""
+    splitter = RecursiveCharacterTextSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
+    return splitter.split_documents(pages)
+
+
+def build_index(docs):
+    """Embed every chunk and store it in Chroma (in memory, rebuilt on every start)."""
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+    return Chroma.from_documents(documents=docs, embedding=embeddings, collection_name="kettlecrest")
+
+
+def load_and_index():
+    """Steps 2 to 4 in order. Returns the chunks and the vector store."""
+    pages = load_pages()
+    pages = drop_duplicates(pages)
+    pages = current_only(pages)
+    docs = chunk(pages)
+    vector_store = build_index(docs)
+    return docs, vector_store
+
+
 if __name__ == "__main__":
     pages = load_pages()
     print("Pages loaded:", len(pages))
@@ -81,3 +113,17 @@ if __name__ == "__main__":
 
     pages = current_only(pages)
     print("After dropping superseded versions:", len(pages))
+
+    docs = chunk(pages)
+    print("Chunks:", len(docs))
+
+    # Predict first: chunk_size=500 means 500 what?
+    longest = 0
+    for doc in docs:
+        if len(doc.page_content) > longest:
+            longest = len(doc.page_content)
+    print("Longest chunk:", longest, "characters")
+
+    vector_store = build_index(docs)
+    closest = vector_store.similarity_search("How long is the return window?", k=1)[0]
+    print("Closest chunk:", closest.metadata["source"], "page", closest.metadata["page"])
