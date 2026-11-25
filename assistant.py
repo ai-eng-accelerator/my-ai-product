@@ -63,20 +63,44 @@ def generate(question, relevant_docs):
     return structured_model.invoke([HumanMessage(content=prompt)])
 
 
-def run_rag(question):
-    """Retrieve, then generate, then turn the model's citations into the interface's format."""
-    relevant_docs = vector_retrieve(question)
-    response = generate(question, relevant_docs)
+# ---- Step 7: follow-up questions ----
+
+def rewrite_question(user_question, history):
+    """Turn a follow-up into a standalone question. Same prompt as the RAG course."""
+    if not history:
+        return user_question
+    prompt = f"Given history of conversation: {history} \n Rewrite as a standalone question: {user_question}"
+    # .text, not the course's .content: Claude may think first, and then .content is a list of blocks
+    return model.invoke([HumanMessage(content=prompt)]).text
+
+
+def run_rag(user_question, history):
+    """Rewrite, retrieve, generate, then turn the model's citations into the interface's format."""
+    standalone_question = rewrite_question(user_question, history)
+    relevant_docs = vector_retrieve(standalone_question)
+    response = generate(standalone_question, relevant_docs)
 
     citations = []
     for citation in response.sources:
         entry = {"source": citation.source, "page": citation.page}
         if entry not in citations:   # no repeats
             citations.append(entry)
-    return {"answer": response.answer, "citations": citations}
+    return {"answer": response.answer, "citations": citations, "standalone_question": standalone_question}
+
+
+histories = {}   # thread_id -> this conversation's turns, kept in memory
 
 
 def ask(question, thread_id):
-    """The fixed interface: one question in, an answer and its citations out. (No memory yet: step 7.)"""
-    result = run_rag(question)
+    """The fixed interface: one question in, an answer and its citations out."""
+    if thread_id not in histories:
+        histories[thread_id] = []
+    history = histories[thread_id]
+
+    result = run_rag(question, history)
+
+    # Save both sides of the turn, so the next follow-up can be rewritten (the course's version never saved them)
+    history.append("User: " + question)
+    history.append("Assistant: " + result["answer"])
+
     return {"answer": result["answer"], "citations": result["citations"]}

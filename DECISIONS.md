@@ -10,7 +10,7 @@ Interviewers ask "why this and not that?" This file is your answer. Fill a row w
 | Chunking | 4 | RecursiveCharacterTextSplitter, 500 characters, 50 overlap (as in the RAG course): 51 chunks | Pages are only 650 to 1,100 characters, so 500 splits each into 2 or 3 sections. The size counts characters, not tokens | 1,000 characters: about one chunk per page, so less precise matches |
 | Embeddings and vector store | 4 | all-MiniLM-L6-v2 and Chroma in memory, rebuilt at every start | Free and local, as in the course; 23 pages index in seconds | A paid embedding API; saving the index to disk |
 | Model | 6 | Claude Haiku 5.5, default settings (it doesn't accept a temperature) | The cheapest current Claude model; answers are short and factual | Claude Sonnet: stronger, costs more |
-| Follow-up questions | 7 | | | |
+| Follow-up questions | 7 | Rewrite into a standalone question; history per thread_id, both sides of every turn saved | The course's version never saved its turns, so follow-ups lost the subject | Search with the whole history: noisy queries |
 | "I don't know" | 8 | | | |
 | Evaluation | 9 | | | |
 | Retrieval improvement | 10 | | | |
