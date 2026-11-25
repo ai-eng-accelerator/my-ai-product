@@ -8,7 +8,7 @@ import sys
 
 # Import from the project root you run this from
 sys.path.insert(0, os.getcwd())
-from assistant import docs, vector_retrieve
+from assistant import docs, hybrid_retrieve, vector_retrieve
 from evals.golden_set import GOLDEN_SET
 from evals.text_match import evidence_found
 
@@ -42,3 +42,4 @@ def hit_rate(retrieve):
 
 index_check()
 print("Vector search hit rate:", hit_rate(vector_retrieve))
+print("Hybrid search hit rate:", hit_rate(hybrid_retrieve))

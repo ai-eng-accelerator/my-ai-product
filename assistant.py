@@ -2,12 +2,14 @@
 
 Every stage keeps ask()'s name, its two inputs and the two keys it returns.
 """
+import re
 from typing import List
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
+from rank_bm25 import BM25Okapi
 
 from ingest import load_and_index
 
@@ -23,6 +25,65 @@ retriever = vector_store.as_retriever(search_kwargs={"k": FINAL_K})
 def vector_retrieve(question):
     """Retrieval: the course's vector search."""
     return retriever.invoke(question)
+
+
+# ---- Step 10: hybrid search (keyword + vector, merged with RRF) ----
+
+CANDIDATES = 10   # each search proposes 10 chunks; we keep the best FINAL_K after merging
+
+
+def bm25_tokenize(text):
+    """Lowercase words and codes: "KE-CG2" becomes "ke", "cg2", the same in chunks and questions."""
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+wide_vector = vector_store.as_retriever(search_kwargs={"k": CANDIDATES})
+
+# The keyword index: every chunk as a list of words
+chunk_words = []
+for doc in docs:
+    chunk_words.append(bm25_tokenize(doc.page_content))
+bm25_index = BM25Okapi(chunk_words)
+
+
+def bm25_retrieve(question):
+    """Keyword search: the CANDIDATES chunks with the highest BM25 scores."""
+    scores = bm25_index.get_scores(bm25_tokenize(question))
+    positions = sorted(range(len(docs)), key=lambda i: scores[i], reverse=True)   # highest score first
+    best = []
+    for i in positions[:CANDIDATES]:
+        best.append(docs[i])
+    return best
+
+
+def rrf_merge(result_lists, top_n):
+    """Reciprocal Rank Fusion: each list gives a chunk 1 / (60 + its rank); add them up."""
+    scores = {}   # chunk text -> its RRF score
+    chunks = {}   # chunk text -> the chunk itself
+    for results in result_lists:
+        for rank, doc in enumerate(results, start=1):
+            text = doc.page_content   # the same chunk has the same text in both lists
+            if text not in scores:
+                scores[text] = 0
+            scores[text] += 1 / (60 + rank)
+            chunks[text] = doc
+
+    ranked = sorted(scores.items(), key=lambda pair: pair[1], reverse=True)   # highest score first
+    merged = []
+    for text, score in ranked[:top_n]:
+        merged.append(chunks[text])
+    return merged
+
+
+def hybrid_retrieve(question):
+    vector_results = wide_vector.invoke(question)
+    keyword_results = bm25_retrieve(question)
+    return rrf_merge([vector_results, keyword_results], top_n=FINAL_K)
+
+
+# The retriever the pipeline uses. Step 10 measured hybrid against vector with 1000-character chunks:
+# both scored 23/23, so we keep the simpler one.
+RETRIEVE = vector_retrieve
 
 
 # ---- Step 6: answer with source and page citations ----
@@ -82,7 +143,7 @@ def rewrite_question(user_question, history):
 def run_rag(user_question, history):
     """Rewrite, retrieve, generate, then turn the model's citations into the interface's format."""
     standalone_question = rewrite_question(user_question, history)
-    relevant_docs = vector_retrieve(standalone_question)
+    relevant_docs = RETRIEVE(standalone_question)
     response = generate(standalone_question, relevant_docs)
 
     citations = []

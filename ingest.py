@@ -10,9 +10,10 @@ from pypdf import PdfReader
 DOCS_FOLDER = "data/docs"
 MANIFEST = "data/manifest.csv"
 
-# Same as the RAG course. chunk_size counts CHARACTERS, not tokens: the splitter measures with len().
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 50
+# chunk_size counts CHARACTERS, not tokens: the splitter measures with len().
+# Step 10: was 500 (the RAG course's size). The failures said "the text is cut off", so 1000: 20/23 -> 23/23.
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 100
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # the RAG course's free local model
 
 
@@ -117,7 +118,7 @@ if __name__ == "__main__":
     docs = chunk(pages)
     print("Chunks:", len(docs))
 
-    # Predict first: chunk_size=500 means 500 what?
+    # Predict first: chunk_size=1000 means 1000 what?
     longest = 0
     for doc in docs:
         if len(doc.page_content) > longest:
