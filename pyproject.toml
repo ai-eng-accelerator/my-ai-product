@@ -7,4 +7,15 @@ requires-python = ">=3.13"
 dependencies = [
     "anthropic",
     "python-dotenv",
+    "langchain",
+    "langchain-chroma",
+    "langchain-text-splitters",
+    "langchain-anthropic",
+    "langchain-huggingface",
+    "sentence-transformers",
+    "chromadb",
+    "pypdf",
+    "rank-bm25",
+    "pandas",
+    "gradio",
 ]
