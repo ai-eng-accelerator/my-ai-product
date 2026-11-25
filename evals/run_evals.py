@@ -138,3 +138,17 @@ def compare_runs(before, after):
 
 
 # Step 9: you write the part below that runs everything.
+
+if __name__ == "__main__":
+    label = "baseline"
+    if len(sys.argv) > 1:
+        label = sys.argv[1]   # for example: hybrid
+
+    questions = GOLDEN_SET + MY_QUESTIONS
+    results = run_eval(questions, label)
+    summarize(results, label)
+
+    # Step 10: compare a new run with the baseline saved in step 9
+    if label != "baseline":
+        baseline = pd.read_csv("evals/results/baseline.csv")
+        compare_runs(baseline, results)

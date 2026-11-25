@@ -12,8 +12,8 @@ Interviewers ask "why this and not that?" This file is your answer. Fill a row w
 | Model | 6 | Claude Haiku 5.5, default settings (it doesn't accept a temperature) | The cheapest current Claude model; answers are short and factual | Claude Sonnet: stronger, costs more |
 | Follow-up questions | 7 | Rewrite into a standalone question; history per thread_id, both sides of every turn saved | The course's version never saved its turns, so follow-ups lost the subject | Search with the whole history: noisy queries |
 | "I don't know" | 8 | One sentence in the prompt, and no citations when the answer says it can't find it | All 3 not-in-docs questions pass, with no citations | A cut-off on the retrieval similarity score |
-| Evaluation | 9 | | | |
+| Evaluation | 9 | 20 visible + 3 own questions; a judge (Haiku) for correctness, plus an exact (file, page) citation check | Same checks as the team's harness; citations are checked without a model | Ragas or DeepEval: more metrics, harder to explain |
 | Retrieval improvement | 10 | | | |
 | Sharing | 11 | | | |
 
-**Baseline score (step 9):** __ / 23  ·  **After the improvement (step 10):** __ / 23
+**Baseline score (step 9):** 20 / 23  ·  **After the improvement (step 10):** __ / 23
