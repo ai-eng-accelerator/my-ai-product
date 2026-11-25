@@ -53,9 +53,14 @@ def build_context(relevant_docs):
     return context
 
 
+# Step 8: the exact words for "not in the documents"
+NOT_FOUND = "I can't find that in the documents."
+
+
 def build_prompt(question, relevant_docs):
-    """The course's prompt: answer ONLY from the context, with citations."""
-    return f"Here's what user is asking about {question}, answer it ONLY based on the following context and include citations: \n {build_context(relevant_docs)}"
+    """The course's prompt, plus one sentence for when the context doesn't hold the answer."""
+    return (f"Here's what user is asking about {question}, answer it ONLY based on the following context and include citations. "
+            f"If the context does not contain the answer, say \"{NOT_FOUND}\" and cite nothing. \n {build_context(relevant_docs)}")
 
 
 def generate(question, relevant_docs):
@@ -85,6 +90,10 @@ def run_rag(user_question, history):
         entry = {"source": citation.source, "page": citation.page}
         if entry not in citations:   # no repeats
             citations.append(entry)
+
+    # "Not in the documents" means no citations, whatever the model listed
+    if NOT_FOUND in response.answer:
+        citations = []
     return {"answer": response.answer, "citations": citations, "standalone_question": standalone_question}
 
 

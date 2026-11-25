@@ -11,7 +11,7 @@ Interviewers ask "why this and not that?" This file is your answer. Fill a row w
 | Embeddings and vector store | 4 | all-MiniLM-L6-v2 and Chroma in memory, rebuilt at every start | Free and local, as in the course; 23 pages index in seconds | A paid embedding API; saving the index to disk |
 | Model | 6 | Claude Haiku 5.5, default settings (it doesn't accept a temperature) | The cheapest current Claude model; answers are short and factual | Claude Sonnet: stronger, costs more |
 | Follow-up questions | 7 | Rewrite into a standalone question; history per thread_id, both sides of every turn saved | The course's version never saved its turns, so follow-ups lost the subject | Search with the whole history: noisy queries |
-| "I don't know" | 8 | | | |
+| "I don't know" | 8 | One sentence in the prompt, and no citations when the answer says it can't find it | All 3 not-in-docs questions pass, with no citations | A cut-off on the retrieval similarity score |
 | Evaluation | 9 | | | |
 | Retrieval improvement | 10 | | | |
 | Sharing | 11 | | | |
